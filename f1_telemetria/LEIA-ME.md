@@ -99,8 +99,8 @@ Quem preferir o modo texto pode rodar `modo_texto.bat` ou `python gravar.py`.
   O ponto **LC** (no gráfico da bateria e no mapa) marca onde a volta atingiu o limite de coleta
   de energia que o jogo permite por volta.
   O mapa também tem a vista **3D (beta)**, e o replay tem câmera atrás do carro em 3D. Zebras,
-  grama, brita e pit lane vêm das suas gravações; em Bahrein, Barcelona, Silverstone e Lusail
-  também os muros e grades (dados do OpenStreetMap, veja `LICENCA-mapas-osm.txt`). O carro 3D é
+  grama, brita e pit lane vêm das suas gravações; em Bahrein, Barcelona, Silverstone, Lusail,
+  Áustria, Interlagos, Las Vegas e Melbourne também os muros e grades (dados do OpenStreetMap, veja `LICENCA-mapas-osm.txt`). O carro 3D é
   baseado no modelo de Abu Saif (CC BY 4.0, veja `LICENCA-modelo-carro.txt`).
   Na opção **traçado e replay**, o mapa mostra a pista com os dois traçados e os dois
   carrinhos andando no mesmo tempo de volta (play/pause, velocidade 0,25× a 2×, câmera

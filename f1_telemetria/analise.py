@@ -75,6 +75,7 @@ def passada1(caminho):
     lim_recup = 0
     snap = {}                # volta -> dict
     status_bruto = None      # último pacote de status (todos os carros)
+    status_ant = None        # o pacote de status anterior a esse
     ers_carro = defaultdict(dict)       # carro -> volta -> {usado, recup, fim} (J)
     bat_ini_carro = defaultdict(dict)   # carro -> volta -> J no início do trecho cronometrado
     tv_ant_carro = {}
@@ -104,8 +105,16 @@ def passada1(caminho):
             if sc_[iS["fuel_in_tank"]] > 0:
                 comb_carro[c][ant] = round(sc_[iS["fuel_in_tank"]], 2)
                 saldo_carro[c][ant] = round(sc_[iS["fuel_remaining_laps"]], 2)
-                ers_carro[c][ant] = {"usado": sc_[iS["ers_deployed_this_lap"]], "fim": sc_[iS["ers_store_energy"]],
-                                     "recup": sc_[iS["ers_harvested_this_lap_mguk"]] + sc_[iS["ers_harvested_this_lap_mguh"]]}
+                e_ = sc_
+                if status_ant:
+                    # o pacote de status pode chegar logo depois da linha, antes do pacote de voltas mudar o número
+                    # da volta: aí os contadores "desta volta" já zeraram. Nesse caso vale o pacote anterior.
+                    sa_ = S.ler(status_ant, c)
+                    soma = lambda x: x[iS["ers_deployed_this_lap"]] + x[iS["ers_harvested_this_lap_mguk"]] + x[iS["ers_harvested_this_lap_mguh"]]
+                    if soma(sc_) < 0.5 * soma(sa_):
+                        e_ = sa_
+                ers_carro[c][ant] = {"usado": e_[iS["ers_deployed_this_lap"]], "fim": e_[iS["ers_store_energy"]],
+                                     "recup": e_[iS["ers_harvested_this_lap_mguk"]] + e_[iS["ers_harvested_this_lap_mguh"]]}
         if dano_bruto:
             dd = D.ler(dano_bruto, c)
             desgaste_carro[c][ant] = [round(dd[iD[f"tyres_wear{k}"]], 1) for k in range(4)]
@@ -258,7 +267,7 @@ def passada1(caminho):
                 setup_jog = {n_: round(getattr(o5, n_), 2) for n_, _ in o5._fields_}
 
         elif pid == 7:
-            status_bruto = dados
+            status_ant, status_bruto = status_bruto, dados
             novo = S.ler(dados, jogador)
             if novo[iS["fuel_in_tank"]] > 0 or st_ult is None:
                 st_ult = novo
