@@ -266,7 +266,11 @@ def seu_resumo(D, apices_idx, A_esc=None, B_esc=None):
             fim_reta = next((i for i in range(zero, n) if A["freio"][i] > FREIO_LIGADO), n - 1)
             if (fim_reta - zero) * passo >= 150:
                 k = curva_de(fim_reta)
-                txt = f"A bateria zera a {zero * passo} m da volta e você faz {(fim_reta - zero) * passo} m de reta sem energia até a curva {k}."
+                ap_z = sorted(x for x in apices_idx if 0 <= x < n)
+                kz = sum(1 for a_ in ap_z if a_ < zero)
+                onde_z = (f"entre a curva {kz} e a {kz + 1}" if 0 < kz < len(ap_z) else
+                          f"na reta da linha (entre a curva {len(ap_z)} e a 1)") if ap_z else f"a {zero * passo} m da volta"
+                txt = f"A bateria zera {onde_z} e você faz {(fim_reta - zero) * passo} m de reta sem energia até a curva {k}."
                 if B and B.get("bat") and B["bat"][zero] > 10:
                     txt += f" Nesse ponto {out['ref']['nome']} ainda tem {B['bat'][zero]}%."
                 add("Bateria", txt + " Economize um pouco antes (modo médio em trechos curtos) para chegar ao fim das retas longas com energia.")
@@ -283,9 +287,13 @@ def seu_resumo(D, apices_idx, A_esc=None, B_esc=None):
                     i = j
                 else:
                     i += 1
+            ap_ = sorted(x for x in apices_idx if 0 <= x < n)
             for i, j in trechos_boost[:3]:
-                k = curva_de(min(n - 1, j + round(100 / passo)))
-                add("Bateria", f"Entre {i * passo} e {j * passo} m (antes da curva {k}) {out['ref']['nome']} usa boost e você não, por {(j - i) * passo} m.")
+                # lugar dito pelas curvas, como no Seu estilo; o trecho depois da última curva é a reta da linha
+                k = sum(1 for a_ in ap_ if a_ < (i + j) // 2)
+                lugar = (f"na reta da linha (entre a curva {len(ap_)} e a 1)" if k in (0, len(ap_))
+                         else f"entre a curva {k} e a {k + 1}") if ap_ else f"entre {i * passo} e {j * passo} m"
+                add("Bateria", f"{out['ref']['nome']} usa boost e você não {lugar}, por {(j - i) * passo} m.")
         # chegada na linha: velocidade, bateria e onde ligou o boost (trecho antes da linha)
         pa, pb = A.get("pre"), (B or {}).get("pre")
         if pa:

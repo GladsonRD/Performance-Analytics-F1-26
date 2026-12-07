@@ -1475,6 +1475,9 @@ if (TR.length) {
   // detecção automática feita uma vez, na volta mais rápida que tem mapa: a numeração não muda ao trocar A/B
   let apicesAuto = null;
   function apices(n) {
+    // a numeração vem da análise (curvas.py), a mesma usada nas frases do Seu resumo e do Seu estilo
+    const DC = D.curvas;
+    if (DC && DC.apices && DC.apices.length) return { oficial: !!DC.oficial, lista: DC.apices.filter(i => i >= 0 && i < n - 1) };
     const of = CURVAS_OFICIAIS[M.pista_id];
     if (of) return { oficial: true, lista: of.apices.map(d => Math.round(d * (M.comprimento / of.comp) / passo)).filter(i => i > 0 && i < n - 1) };
     if (!apicesAuto) {

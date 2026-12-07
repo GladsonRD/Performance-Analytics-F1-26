@@ -6,6 +6,15 @@ import math
 # Chave = id da pista no jogo.
 CURVAS_OFICIAIS = {
     0: {"comp": 5276, "apices": [372, 492, 1122, 1242, 1458, 1890, 1992, 2130, 3324, 3420, 4158, 4398, 4668, 4782]},  # Melbourne
+    # As posições abaixo foram conferidas com o mapa oficial da F1 (formula1.com) e o traçado gravado no jogo.
+    3: {"comp": 5405, "apices": [740, 840, 955, 1545, 1810, 1905, 2030, 2280, 2650, 2745, 3470, 3885, 4140, 4940, 5025]},  # Bahrein
+    4: {"comp": 4660, "apices": [845, 940, 1130, 1730, 2135, 2370, 2560, 2645, 2900, 3505, 3620, 3825, 4080, 4345]},  # Barcelona (sem chicane)
+    7: {"comp": 5890, "apices": [430, 645, 915, 1065, 1265, 2020, 2185, 2595, 3100, 3635, 3735, 3905, 4040, 4210, 5110, 5540, 5615, 5790]},  # Silverstone
+    16: {"comp": 4290, "apices": [380, 480, 620, 1440, 1620, 2060, 2180, 2360, 2490, 2780, 2965, 3280, 3420, 3685, 4045]},  # Interlagos
+    32: {"comp": 5415, "apices": [805, 1110, 1340, 1745, 1915, 2215, 2640, 2800, 2960, 3185, 3400, 3810, 4005, 4215, 4535, 5005]},  # Lusail
+    # Red Bull Ring: 10 curvas; só a 2 (dobra na subida), a 6 (Rauch) e a 7 (Würth) são para a esquerda.
+    # Posições conferidas com o traçado gravado e os nomes das curvas no OpenStreetMap.
+    17: {"comp": 4323, "apices": [460, 1080, 1405, 2230, 2400, 2725, 3050, 3240, 3805, 4010]},  # Áustria
     31: {"comp": 6200, "apices": [300, 380, 540, 700, 1596, 1813, 2051, 2128, 2247, 2751, 3080, 3248, 3745, 5205, 5265,
                                   5340, 6132]},  # Las Vegas
 }
@@ -77,7 +86,8 @@ def apices_auto(x, z, v, passo):
             r40 = round(40 / passo)
             vmin = min(v[max(0, ip - r40):min(n, ip + r40 + 1)])
             queda = (vmax - vmin) / vmax if vmax else 0
-            if ang >= 14 and (raio <= 220 or queda >= 0.04):
+            # na ponta da volta (linha de chegada) a conta do ângulo fica torta e inventa uma "curva" na reta
+            if ang >= 14 and (raio <= 220 or queda >= 0.04) and 30 / passo <= ip <= n - 1 - 30 / passo:
                 out.append(ip)
     return out
 
